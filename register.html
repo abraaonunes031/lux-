@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Registrar</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+<h2>Registrar</h2>
+<form id="regForm">
+  <label>Nome: <input name="name"></label><br>
+  <label>Email: <input type="email" name="email" required></label><br>
+  <label>Senha: <input type="password" name="password" required></label><br>
+  <button type="submit">Criar</button>
+</form>
+<script>
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const data = { name: f.name.value, email: f.email.value, password: f.password.value };
+  const res = await fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  const j = await res.json();
+  if (j.token) {
+    localStorage.setItem('lp_token', j.token);
+    alert('Conta criada');
+    location.href = '/';
+  } else {
+    alert('Erro: ' + (j.error||''));
+  }
+});
+</script>
+</body></html>

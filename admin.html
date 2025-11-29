@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Admin</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+<h2>Painel Admin</h2>
+<div id="adminArea">
+  <p>Definir chave Pix:</p>
+  <form id="pixForm">
+    <label>Tipo:
+      <select name="pix_type">
+        <option value="cpf">CPF</option>
+        <option value="cnpj">CNPJ</option>
+        <option value="celular">Celular</option>
+        <option value="email">Email</option>
+        <option value="aleatoria">Aleatória</option>
+      </select>
+    </label><br>
+    <label>Chave: <input name="pix_key" required></label><br>
+    <label>Nome de exibição: <input name="display_name"></label><br>
+    <button type="submit">Salvar</button>
+  </form>
+  <p id="status"></p>
+</div>
+<script>
+const token = localStorage.getItem('lp_token');
+if (!token) {
+  document.body.innerHTML = '<p>Você precisa fazer login como administrador.</p><p><a href="login.html">Login</a></p>';
+} else {
+  document.getElementById('pixForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const data = { pix_type: f.pix_type.value, pix_key: f.pix_key.value, display_name: f.display_name.value };
+    const res = await fetch('/api/admin/pix', { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify(data) });
+    const j = await res.json();
+    if (j.ok) document.getElementById('status').innerText = 'Chave PIX salva.';
+    else document.getElementById('status').innerText = 'Erro: ' + (j.error || 'unknown');
+  });
+}
+</script>
+</body></html>
